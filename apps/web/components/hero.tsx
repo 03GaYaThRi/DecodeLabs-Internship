@@ -108,17 +108,17 @@ export function Hero() {
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Button size="lg" asChild>
-              <Link href="/find-milk-bank">
+              <Link href="/milk-banks">
                 <MapPin className="size-5" />
                 Find a milk bank
                 <ArrowRight className="size-4" />
               </Link>
             </Button>
             <Button size="lg" variant="secondary" asChild>
-              <Link href="#donate">Become a donor</Link>
+              <Link href="/donor">Become a donor</Link>
             </Button>
             <Button size="lg" variant="ghost" asChild>
-              <Link href="#how-it-works">
+              <Link href="/how-it-works">
                 <Play className="size-4 fill-rose-600 text-rose-600" />
                 See how it works
               </Link>

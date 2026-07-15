@@ -76,26 +76,31 @@ enum NotificationChannel {
 }
 
 model User {
-  id               String             @id @default(cuid())
-  email            String             @unique
-  phone            String?            @unique
-  passwordHash     String?
-  name             String
-  role             UserRole
-  locale           String             @default("en")
-  avatarUrl        String?
-  status           VerificationStatus @default(PENDING)
-  lastLoginAt      DateTime?
-  createdAt        DateTime           @default(now())
-  updatedAt        DateTime           @updatedAt
-  mother           Mother?
-  donor            Donor?
-  consultant       Consultant?
-  managedBanks     MilkBank[]         @relation("MilkBankManager")
-  managedHospitals Hospital[]         @relation("HospitalCoordinator")
-  notifications    Notification[]
-  authoredRecords  HealthRecord[]     @relation("RecordAuthor")
-  aiChats          AIChat[]
+  id                  String             @id @default(cuid())
+  email               String             @unique
+  emailVerifiedAt     DateTime?
+  emailVerifyHash     String?            @unique
+  emailVerifyExpiry   DateTime?
+  phone               String?            @unique
+  passwordHash        String?
+  passwordResetHash   String?            @unique
+  passwordResetExpiry DateTime?
+  name                String
+  role                UserRole
+  locale              String             @default("en")
+  avatarUrl           String?
+  status              VerificationStatus @default(PENDING)
+  lastLoginAt         DateTime?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  mother              Mother?
+  donor               Donor?
+  consultant          Consultant?
+  managedBanks        MilkBank[]         @relation("MilkBankManager")
+  managedHospitals    Hospital[]         @relation("HospitalCoordinator")
+  notifications       Notification[]
+  authoredRecords     HealthRecord[]     @relation("RecordAuthor")
+  aiChats             AIChat[]
 
   @@index([role, status])
 }

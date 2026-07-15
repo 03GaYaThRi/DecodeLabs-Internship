@@ -7,6 +7,9 @@ MotherMilk Connect is a healthcare coordination platform that helps families fin
 ## Product experience
 
 - Premium responsive landing page with the complete family-to-care workflow
+- Dedicated App Router pages for care discovery, partners, donors, AI guidance, resources, FAQs, and contact
+- Email/password registration, email verification, password recovery, secure HttpOnly sessions, and sign-out
+- Protected role-specific dashboards for mothers, donors, milk banks, hospitals, consultants, NGOs, and administrators
 - Certified milk bank discovery with search, filters, live availability states, map fallback, and Google Maps Embed support
 - Consultant discovery and appointment APIs for video, audio, chat, and in-person care
 - Donor eligibility flow, health-document workflow, collection scheduling, status, certificates, and rewards model
@@ -36,9 +39,10 @@ MotherMilk Connect is a healthcare coordination platform that helps families fin
 │   ├── web
 │   │   ├── app
 │   │   │   ├── dashboard
-│   │   │   ├── find-milk-bank
+│   │   │   ├── (site)
+│   │   │   ├── api/auth
 │   │   │   ├── globals.css
-│   │   │   └── page.tsx
+│   │   │   └── layout.tsx
 │   │   ├── components
 │   │   └── public
 │   └── api
@@ -114,8 +118,12 @@ All responses use a `{ "data": ... }` envelope. Errors use `{ "error": { "code",
 
 | Method | Route | Access | Purpose |
 | --- | --- | --- | --- |
-| `POST` | `/api/auth/register` | Public | Register a mother or donor |
+| `POST` | `/api/auth/register` | Public | Register any supported user role |
 | `POST` | `/api/auth/login` | Public | Receive a short-lived JWT |
+| `GET` | `/api/auth/me` | Authenticated | Read the current user session |
+| `POST` | `/api/auth/verify-email` | Public | Verify a time-limited email token |
+| `POST` | `/api/auth/forgot-password` | Public | Request password reset instructions |
+| `POST` | `/api/auth/reset-password` | Public | Set a password with a time-limited token |
 | `GET` | `/api/milk-banks` | Public | Search verified milk banks and availability |
 | `GET` | `/api/milk-banks/:id` | Public | Milk bank details and released inventory |
 | `GET` | `/api/appointments/consultants` | Public | Search verified consultants |
@@ -196,7 +204,11 @@ NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=...
 
 ## Authentication strategy
 
-The API includes secure email/password JWT authentication to keep the backend independently deployable. For managed OTP/social authentication, connect Clerk webhooks to create/update the same `User` records, validate Clerk JWTs in `requireAuth`, and remove local password registration. Do not run two competing identity sources in production.
+The API provides email/password JWT authentication with bcrypt hashes, email verification, hashed one-time reset tokens, and short-lived issuer/audience-bound access tokens. The Next.js web layer stores the access token in a Secure, SameSite, HttpOnly cookie, validates it in middleware, and protects every role dashboard.
+
+Public partner registrations remain pending until an organization verifier approves them. Pending milk-bank, hospital, consultant, NGO, and administrator accounts can view their onboarding workspace, but privileged API actions remain locked.
+
+For managed OTP/social authentication, connect Clerk webhooks to create/update the same `User` records, validate Clerk JWTs in `requireAuth`, and remove local password registration. Do not run two competing identity sources in production.
 
 ## Security and healthcare readiness
 
