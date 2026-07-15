@@ -11,11 +11,42 @@ import { prisma } from "../lib/prisma.js";
 
 const router = Router();
 
-async function ensureBabyAccess(userId: string, babyId: string) {
-  const baby = await prisma.baby.findFirst({
-    where: { id: babyId, mother: { userId } },
-    select: { id: true },
-  });
+async function ensureBabyAccess(userId: string, role: UserRole, babyId: string) {
+  const baby =
+    role === UserRole.MOTHER
+      ? await prisma.baby.findFirst({
+          where: { id: babyId, mother: { userId } },
+          select: { id: true },
+        })
+      : role === UserRole.CONSULTANT
+        ? await prisma.baby.findFirst({
+            where: {
+              id: babyId,
+              mother: {
+                appointments: {
+                  some: {
+                    consultant: { userId },
+                    status: { in: ["CONFIRMED", "COMPLETED"] },
+                  },
+                },
+              },
+            },
+            select: { id: true },
+          })
+        : role === UserRole.HOSPITAL
+          ? await prisma.baby.findFirst({
+              where: {
+                id: babyId,
+                orders: {
+                  some: {
+                    hospital: { coordinatorId: userId },
+                    status: { not: "CANCELLED" },
+                  },
+                },
+              },
+              select: { id: true },
+            })
+          : null;
   if (!baby) {
     throw new HttpError(404, "Baby profile was not found");
   }
@@ -38,7 +69,7 @@ router.post(
       })
       .parse(request.body);
 
-    await ensureBabyAccess(request.user!.id, input.babyId);
+    await ensureBabyAccess(request.user!.id, request.user!.role, input.babyId);
     const feedingLog = await prisma.feedingLog.create({ data: input });
     response.status(201).json({ data: feedingLog });
   },
@@ -62,9 +93,7 @@ router.post(
       })
       .parse(request.body);
 
-    if (request.user!.role === UserRole.MOTHER) {
-      await ensureBabyAccess(request.user!.id, input.babyId);
-    }
+    await ensureBabyAccess(request.user!.id, request.user!.role, input.babyId);
 
     const record = await prisma.healthRecord.create({
       data: { ...input, authorId: request.user!.id },
@@ -76,11 +105,10 @@ router.post(
 router.get(
   "/baby/:babyId/timeline",
   requireAuth,
+  allowRoles(UserRole.MOTHER, UserRole.CONSULTANT, UserRole.HOSPITAL),
   async (request: AuthenticatedRequest, response) => {
     const babyId = z.string().cuid().parse(request.params.babyId);
-    if (request.user!.role === UserRole.MOTHER) {
-      await ensureBabyAccess(request.user!.id, babyId);
-    }
+    await ensureBabyAccess(request.user!.id, request.user!.role, babyId);
 
     const [feedingLogs, healthRecords, vaccinations] = await Promise.all([
       prisma.feedingLog.findMany({

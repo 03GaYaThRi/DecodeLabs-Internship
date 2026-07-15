@@ -14,6 +14,20 @@ import {
 
 const router = Router();
 
+function escapeHtml(value: string) {
+  return value.replace(
+    /[&<>"']/g,
+    (character) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;",
+      })[character]!,
+  );
+}
+
 router.post(
   "/upload-signature",
   requireAuth,
@@ -64,7 +78,7 @@ router.post(
     });
 
     if (input.channel === NotificationChannel.EMAIL) {
-      await sendEmail(user.email, input.title, `<p>${input.body}</p>`);
+      await sendEmail(user.email, input.title, `<p>${escapeHtml(input.body)}</p>`);
     }
     if (input.channel === NotificationChannel.SMS) {
       if (!user.phone) {

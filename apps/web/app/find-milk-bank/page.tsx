@@ -147,7 +147,7 @@ export default function FindMilkBankPage() {
         </section>
 
         <section className={cn("relative hidden min-h-[600px] overflow-hidden bg-[#e8f3ec] lg:block", mobileMap && "block h-[calc(100vh-294px)] min-h-0")}>
-          {mapsKey && (
+          {mapsKey ? (
             <iframe
               title="Google Map showing nearby human milk banks"
               className="absolute inset-0 h-full w-full border-0"
@@ -155,31 +155,34 @@ export default function FindMilkBankPage() {
               referrerPolicy="no-referrer-when-downgrade"
               src={`https://www.google.com/maps/embed/v1/search?key=${mapsKey}&q=${encodeURIComponent("human milk banks near Hyderabad")}`}
             />
+          ) : (
+            <>
+              <div className="absolute inset-0 opacity-60 [background-image:linear-gradient(35deg,transparent_45%,#fff_45%,#fff_51%,transparent_51%),linear-gradient(-35deg,transparent_45%,#d1e3d7_45%,#d1e3d7_51%,transparent_51%)] [background-size:150px_110px]" />
+              <div className="absolute left-[20%] top-0 h-full w-4 -rotate-12 bg-white/90" />
+              <div className="absolute left-0 top-[48%] h-4 w-full rotate-6 bg-white/90" />
+              {banks.map((bank, index) => {
+                const positions = [["22%", "22%"], ["66%", "18%"], ["47%", "52%"], ["74%", "70%"]];
+                return (
+                  <button key={bank.name} className="absolute" style={{ left: positions[index][0], top: positions[index][1] }} aria-label={bank.name}>
+                    <span className={cn("grid size-12 place-items-center rounded-full border-4 border-white text-white shadow-xl", index === 0 ? "bg-rose-600" : "bg-sky-400")}>
+                      <MapPin className="size-5 fill-current" />
+                    </span>
+                    {index === 0 && (
+                      <span className="absolute left-1/2 top-14 w-44 -translate-x-1/2 rounded-xl bg-white px-3 py-2 text-left text-xs font-bold shadow-xl">
+                        {bank.name}
+                        <span className="mt-1 block font-normal text-slate-500">{bank.distance} km • Available</span>
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+              <div className="absolute right-5 top-5 flex flex-col gap-2">
+                <button className="grid size-11 place-items-center rounded-xl bg-white shadow-lg" aria-label="Locate me"><LocateFixed className="size-5" /></button>
+                <button className="grid size-11 place-items-center rounded-xl bg-white text-xl font-bold shadow-lg" aria-label="Zoom in">+</button>
+                <button className="grid size-11 place-items-center rounded-xl bg-white text-xl font-bold shadow-lg" aria-label="Zoom out">−</button>
+              </div>
+            </>
           )}
-          <div className={cn("absolute inset-0 opacity-60 [background-image:linear-gradient(35deg,transparent_45%,#fff_45%,#fff_51%,transparent_51%),linear-gradient(-35deg,transparent_45%,#d1e3d7_45%,#d1e3d7_51%,transparent_51%)] [background-size:150px_110px]", mapsKey && "hidden")} />
-          <div className="absolute left-[20%] top-0 h-full w-4 -rotate-12 bg-white/90" />
-          <div className="absolute left-0 top-[48%] h-4 w-full rotate-6 bg-white/90" />
-          {banks.map((bank, index) => {
-            const positions = [["22%", "22%"], ["66%", "18%"], ["47%", "52%"], ["74%", "70%"]];
-            return (
-              <button key={bank.name} className="absolute" style={{ left: positions[index][0], top: positions[index][1] }} aria-label={bank.name}>
-                <span className={cn("grid size-12 place-items-center rounded-full border-4 border-white text-white shadow-xl", index === 0 ? "bg-rose-600" : "bg-sky-400")}>
-                  <MapPin className="size-5 fill-current" />
-                </span>
-                {index === 0 && (
-                  <span className="absolute left-1/2 top-14 w-44 -translate-x-1/2 rounded-xl bg-white px-3 py-2 text-left text-xs font-bold shadow-xl">
-                    {bank.name}
-                    <span className="mt-1 block font-normal text-slate-500">{bank.distance} km • Available</span>
-                  </span>
-                )}
-              </button>
-            );
-          })}
-          <div className="absolute right-5 top-5 flex flex-col gap-2">
-            <button className="grid size-11 place-items-center rounded-xl bg-white shadow-lg" aria-label="Locate me"><LocateFixed className="size-5" /></button>
-            <button className="grid size-11 place-items-center rounded-xl bg-white text-xl font-bold shadow-lg" aria-label="Zoom in">+</button>
-            <button className="grid size-11 place-items-center rounded-xl bg-white text-xl font-bold shadow-lg" aria-label="Zoom out">−</button>
-          </div>
         </section>
       </div>
 

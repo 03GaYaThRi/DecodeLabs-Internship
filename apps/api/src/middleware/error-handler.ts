@@ -3,6 +3,17 @@ import { Prisma } from "@prisma/client";
 import { ZodError } from "zod";
 import { HttpError } from "../lib/http-error.js";
 
+const statusCodes: Record<number, string> = {
+  400: "BAD_REQUEST",
+  401: "UNAUTHORIZED",
+  403: "FORBIDDEN",
+  404: "NOT_FOUND",
+  409: "CONFLICT",
+  422: "VALIDATION_ERROR",
+  429: "RATE_LIMITED",
+  503: "SERVICE_UNAVAILABLE",
+};
+
 export const notFound: RequestHandler = (request, response) => {
   response.status(404).json({
     error: {
@@ -46,7 +57,7 @@ export const errorHandler: ErrorRequestHandler = (
   if (error instanceof HttpError) {
     response.status(error.statusCode).json({
       error: {
-        code: error.name.toUpperCase(),
+        code: statusCodes[error.statusCode] ?? "HTTP_ERROR",
         message: error.message,
         details: error.details,
       },

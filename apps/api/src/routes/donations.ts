@@ -57,7 +57,9 @@ router.post(
     const input = z
       .object({
         milkBankId: z.string().cuid(),
-        scheduledAt: z.coerce.date(),
+        scheduledAt: z.coerce.date().refine((value) => value > new Date(), {
+          message: "Collection time must be in the future",
+        }),
         collectionAddress: z.string().trim().min(10).max(500),
       })
       .parse(request.body);

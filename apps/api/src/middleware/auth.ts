@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
-import type { UserRole } from "@prisma/client";
+import { UserRole } from "@prisma/client";
 import { env } from "../lib/config.js";
 import { HttpError } from "../lib/http-error.js";
 
@@ -30,7 +30,18 @@ export function requireAuth(
     const payload = jwt.verify(
       authorization.slice("Bearer ".length),
       env.JWT_SECRET,
+      {
+        algorithms: ["HS256"],
+        issuer: "mothermilk-connect",
+        audience: "mothermilk-connect-web",
+      },
     ) as AccessTokenPayload;
+    if (
+      typeof payload.sub !== "string" ||
+      !Object.values(UserRole).includes(payload.role)
+    ) {
+      throw new Error("Invalid access token payload");
+    }
     request.user = { id: payload.sub, role: payload.role };
     return next();
   } catch {
