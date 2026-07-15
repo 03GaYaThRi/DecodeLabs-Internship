@@ -1,0 +1,397 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  MOTHER
+  DONOR
+  MILK_BANK
+  HOSPITAL
+  CONSULTANT
+  NGO
+  ADMIN
+}
+
+enum VerificationStatus {
+  PENDING
+  UNDER_REVIEW
+  VERIFIED
+  REJECTED
+  SUSPENDED
+}
+
+enum AppointmentStatus {
+  REQUESTED
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum ConsultationMode {
+  VIDEO
+  AUDIO
+  CHAT
+  IN_PERSON
+}
+
+enum DonationStatus {
+  APPLIED
+  SCREENING
+  APPROVED
+  COLLECTION_SCHEDULED
+  COLLECTED
+  QUALITY_CHECK
+  ACCEPTED
+  REJECTED
+}
+
+enum OrderStatus {
+  REQUESTED
+  CLINICAL_REVIEW
+  APPROVED
+  PREPARING
+  IN_TRANSIT
+  DELIVERED
+  CANCELLED
+}
+
+enum MilkType {
+  PRETERM
+  TERM
+  COLOSTRUM
+  FORTIFIED
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+  SMS
+  PUSH
+}
+
+model User {
+  id               String             @id @default(cuid())
+  email            String             @unique
+  phone            String?            @unique
+  passwordHash     String?
+  name             String
+  role             UserRole
+  locale           String             @default("en")
+  avatarUrl        String?
+  status           VerificationStatus @default(PENDING)
+  lastLoginAt      DateTime?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  mother           Mother?
+  donor            Donor?
+  consultant       Consultant?
+  managedBanks     MilkBank[]         @relation("MilkBankManager")
+  managedHospitals Hospital[]         @relation("HospitalCoordinator")
+  notifications    Notification[]
+  authoredRecords  HealthRecord[]     @relation("RecordAuthor")
+  aiChats          AIChat[]
+
+  @@index([role, status])
+}
+
+model Mother {
+  id                String        @id @default(cuid())
+  userId            String        @unique
+  bloodGroup        String?
+  medicalNotes      String?
+  emergencyContact  String?
+  consentAcceptedAt DateTime?
+  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  babies            Baby[]
+  appointments      Appointment[]
+  orders            Order[]
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+}
+
+model Donor {
+  id                 String             @id @default(cuid())
+  userId             String             @unique
+  dateOfBirth        DateTime?
+  bloodGroup         String?
+  screeningStatus    VerificationStatus @default(PENDING)
+  eligibilityAnswers Json?
+  medicalHistory     Json?
+  documentUrls       String[]
+  rewardPoints       Int                @default(0)
+  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  donations          Donation[]
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+}
+
+model Baby {
+  id               String         @id @default(cuid())
+  motherId         String
+  name             String
+  dateOfBirth      DateTime
+  gestationalWeeks Int?
+  birthWeightKg    Decimal?       @db.Decimal(5, 2)
+  bloodGroup       String?
+  allergies        String[]
+  mother           Mother         @relation(fields: [motherId], references: [id], onDelete: Cascade)
+  orders           Order[]
+  healthRecords    HealthRecord[]
+  feedingLogs      FeedingLog[]
+  vaccinations     Vaccination[]
+  aiChats          AIChat[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([motherId])
+}
+
+model MilkBank {
+  id               String             @id @default(cuid())
+  managerId        String?
+  name             String
+  licenseNumber    String             @unique
+  status           VerificationStatus @default(PENDING)
+  hospitalName     String?
+  address          String
+  city             String
+  district         String
+  pinCode          String
+  latitude         Decimal            @db.Decimal(10, 7)
+  longitude        Decimal            @db.Decimal(10, 7)
+  phone            String
+  email            String?
+  isOpen24x7       Boolean            @default(false)
+  emergencySupport Boolean            @default(false)
+  rating           Decimal            @default(0) @db.Decimal(2, 1)
+  photoUrls        String[]
+  manager          User?              @relation("MilkBankManager", fields: [managerId], references: [id], onDelete: SetNull)
+  inventory        MilkInventory[]
+  donations        Donation[]
+  orders           Order[]
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@index([city, pinCode, status])
+  @@index([latitude, longitude])
+}
+
+model Hospital {
+  id                 String             @id @default(cuid())
+  coordinatorId      String?
+  name               String
+  registrationNumber String             @unique
+  status             VerificationStatus @default(PENDING)
+  address            String
+  city               String
+  district           String
+  pinCode            String
+  latitude           Decimal?           @db.Decimal(10, 7)
+  longitude          Decimal?           @db.Decimal(10, 7)
+  phone              String
+  hasNicu            Boolean            @default(false)
+  coordinator        User?              @relation("HospitalCoordinator", fields: [coordinatorId], references: [id], onDelete: SetNull)
+  consultants        Consultant[]
+  orders             Order[]
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  @@index([city, status])
+}
+
+model Consultant {
+  id                String             @id @default(cuid())
+  userId            String             @unique
+  hospitalId        String?
+  licenseNumber     String             @unique
+  qualifications    String[]
+  experienceYears   Int
+  languages         String[]
+  consultationModes ConsultationMode[]
+  feeInPaise        Int
+  rating            Decimal            @default(0) @db.Decimal(2, 1)
+  bio               String?
+  availability      Json?
+  status            VerificationStatus @default(PENDING)
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  hospital          Hospital?          @relation(fields: [hospitalId], references: [id], onDelete: SetNull)
+  appointments      Appointment[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  @@index([status, rating])
+}
+
+model Appointment {
+  id               String            @id @default(cuid())
+  motherId         String
+  consultantId     String
+  startsAt         DateTime
+  durationMinutes  Int               @default(30)
+  mode             ConsultationMode
+  status           AppointmentStatus @default(REQUESTED)
+  concern          String?
+  meetingUrl       String?
+  paymentReference String?
+  amountInPaise    Int
+  mother           Mother            @relation(fields: [motherId], references: [id], onDelete: Cascade)
+  consultant       Consultant        @relation(fields: [consultantId], references: [id], onDelete: Cascade)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([consultantId, startsAt, status])
+  @@index([motherId, startsAt])
+}
+
+model MilkInventory {
+  id               String    @id @default(cuid())
+  milkBankId       String
+  batchNumber      String    @unique
+  milkType         MilkType
+  quantityMl       Int
+  availableMl      Int
+  collectedAt      DateTime
+  pasteurizedAt    DateTime?
+  expiresAt        DateTime
+  qualityReportUrl String?
+  released         Boolean   @default(false)
+  milkBank         MilkBank  @relation(fields: [milkBankId], references: [id], onDelete: Cascade)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([milkBankId, milkType, expiresAt])
+}
+
+model Donation {
+  id                 String         @id @default(cuid())
+  donorId            String
+  milkBankId         String
+  status             DonationStatus @default(APPLIED)
+  scheduledAt        DateTime?
+  collectedAt        DateTime?
+  quantityMl         Int?
+  collectionAddress  String?
+  screeningReportUrl String?
+  certificateUrl     String?
+  rejectionReason    String?
+  donor              Donor          @relation(fields: [donorId], references: [id], onDelete: Cascade)
+  milkBank           MilkBank       @relation(fields: [milkBankId], references: [id], onDelete: Cascade)
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  @@index([milkBankId, status])
+  @@index([donorId, status])
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  motherId        String
+  babyId          String
+  milkBankId      String
+  hospitalId      String?
+  status          OrderStatus @default(REQUESTED)
+  milkType        MilkType
+  quantityMl      Int
+  clinicalReason  String
+  prescriptionUrl String?
+  deliveryAddress String
+  trackingCode    String?     @unique
+  requestedAt     DateTime    @default(now())
+  deliveredAt     DateTime?
+  mother          Mother      @relation(fields: [motherId], references: [id], onDelete: Cascade)
+  baby            Baby        @relation(fields: [babyId], references: [id], onDelete: Cascade)
+  milkBank        MilkBank    @relation(fields: [milkBankId], references: [id], onDelete: Cascade)
+  hospital        Hospital?   @relation(fields: [hospitalId], references: [id], onDelete: SetNull)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@index([milkBankId, status])
+  @@index([motherId, status])
+}
+
+model Notification {
+  id        String              @id @default(cuid())
+  userId    String
+  title     String
+  body      String
+  channel   NotificationChannel
+  data      Json?
+  readAt    DateTime?
+  sentAt    DateTime?
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime            @default(now())
+
+  @@index([userId, readAt, createdAt])
+}
+
+model HealthRecord {
+  id           String   @id @default(cuid())
+  babyId       String
+  authorId     String
+  type         String
+  title        String
+  notes        String?
+  measuredAt   DateTime
+  weightKg     Decimal? @db.Decimal(5, 2)
+  heightCm     Decimal? @db.Decimal(5, 2)
+  documentUrls String[]
+  baby         Baby     @relation(fields: [babyId], references: [id], onDelete: Cascade)
+  author       User     @relation("RecordAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([babyId, measuredAt])
+}
+
+model FeedingLog {
+  id         String    @id @default(cuid())
+  babyId     String
+  startedAt  DateTime
+  endedAt    DateTime?
+  source     String
+  side       String?
+  quantityMl Int?
+  notes      String?
+  baby       Baby      @relation(fields: [babyId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now())
+
+  @@index([babyId, startedAt])
+}
+
+model Vaccination {
+  id             String    @id @default(cuid())
+  babyId         String
+  vaccineName    String
+  dose           String
+  dueAt          DateTime
+  administeredAt DateTime?
+  provider       String?
+  certificateUrl String?
+  baby           Baby      @relation(fields: [babyId], references: [id], onDelete: Cascade)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([babyId, dueAt])
+}
+
+model AIChat {
+  id          String    @id @default(cuid())
+  userId      String
+  babyId      String?
+  language    String    @default("en")
+  messages    Json
+  riskLevel   String    @default("LOW")
+  escalatedAt DateTime?
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  baby        Baby?     @relation(fields: [babyId], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([userId, createdAt])
+}
