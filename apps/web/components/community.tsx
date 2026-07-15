@@ -29,7 +29,7 @@ const stakeholders = [
   { icon: Users, title: "Health partners", text: "Build a safer, connected maternal health network." },
 ];
 
-const faqs = [
+export const faqs = [
   {
     question: "Is donor human milk safe for my baby?",
     answer:
@@ -52,10 +52,10 @@ const faqs = [
   },
 ];
 
-export function Community() {
+export function PartnersCommunity() {
   return (
     <>
-      <section id="stakeholders" className="bg-cream py-24 dark:bg-slate-950 sm:py-28">
+      <section className="bg-cream py-24 dark:bg-slate-950 sm:py-28">
         <div className="mx-auto max-w-7xl px-5 lg:px-8">
           <SectionHeading
             eyebrow="One mission, many hands"
@@ -129,7 +129,13 @@ export function Community() {
         </div>
       </section>
 
-      <section id="resources" className="py-24 dark:bg-slate-950 sm:py-28">
+    </>
+  );
+}
+
+export function FaqSection() {
+  return (
+      <section className="py-24 dark:bg-slate-950 sm:py-28">
         <div className="mx-auto max-w-5xl px-5 lg:px-8">
           <SectionHeading
             eyebrow="Questions, answered"
@@ -151,7 +157,11 @@ export function Community() {
           </div>
         </div>
       </section>
+  );
+}
 
+export function CallToAction() {
+  return (
       <section className="px-5 pb-24 dark:bg-slate-950 lg:px-8">
         <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-rose-600 via-rose-500 to-pink-400 px-6 py-16 text-center text-white shadow-2xl shadow-rose-200 dark:shadow-none sm:px-12">
           <div className="absolute -left-20 -top-20 size-64 rounded-full bg-white/10" />
@@ -168,18 +178,17 @@ export function Community() {
             </p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <Button className="bg-white text-rose-700 shadow-lg hover:bg-rose-50" asChild>
-                <Link href="/find-milk-bank">
+                <Link href="/milk-banks">
                   Find care near me <ArrowRight className="size-4" />
                 </Link>
               </Button>
               <Button className="border border-white/30 bg-white/10 shadow-none hover:bg-white/20" asChild>
-                <Link href="#donate">Become a donor</Link>
+                <Link href="/donor">Become a donor</Link>
               </Button>
             </div>
           </div>
         </div>
       </section>
-    </>
   );
 }
 
@@ -212,19 +221,19 @@ export function Footer() {
           <div>
             <p className="font-bold text-white">Platform</p>
             <div className="mt-4 space-y-3 text-sm text-slate-400">
-              <Link className="block hover:text-white" href="/find-milk-bank">Find milk bank</Link>
-              <Link className="block hover:text-white" href="#features">Book consultant</Link>
-              <Link className="block hover:text-white" href="#donate">Become a donor</Link>
+              <Link className="block hover:text-white" href="/milk-banks">Find milk bank</Link>
+              <Link className="block hover:text-white" href="/consultants">Book consultant</Link>
+              <Link className="block hover:text-white" href="/donor">Become a donor</Link>
               <Link className="block hover:text-white" href="/dashboard">Dashboard</Link>
             </div>
           </div>
           <div>
             <p className="font-bold text-white">Support</p>
             <div className="mt-4 space-y-3 text-sm text-slate-400">
-              <Link className="block hover:text-white" href="#resources">FAQs</Link>
-              <span className="block">Privacy policy</span>
-              <span className="block">Terms of care</span>
-              <span className="block">Accessibility</span>
+              <Link className="block hover:text-white" href="/resources">Resources</Link>
+              <Link className="block hover:text-white" href="/faq">FAQs</Link>
+              <Link className="block hover:text-white" href="/contact">Contact</Link>
+              <Link className="block hover:text-white" href="/about">About us</Link>
             </div>
           </div>
           <div>

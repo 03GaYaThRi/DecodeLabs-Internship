@@ -20,6 +20,23 @@ body {
   font-feature-settings: "rlig" 1, "calt" 1;
 }
 
+.form-input {
+  height: 3rem;
+  width: 100%;
+  border-radius: 0.75rem;
+  border-width: 1px;
+  background: transparent;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  font-size: 0.875rem;
+  outline: none;
+}
+
+.form-input:focus {
+  border-color: #ff68a0;
+  box-shadow: 0 0 0 2px rgba(255, 202, 221, 0.7);
+}
+
 ::selection {
   background: #ffcadd;
   color: #8a123d;

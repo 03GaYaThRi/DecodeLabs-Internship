@@ -1,14 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
-  ArrowLeft,
   Building2,
   CheckCircle2,
   Clock3,
   Filter,
-  HeartHandshake,
   List,
   LocateFixed,
   Map,
@@ -51,25 +48,8 @@ export default function FindMilkBankPage() {
   );
 
   return (
-    <main className="min-h-screen bg-slate-50 text-ink">
-      <header className="flex h-20 items-center gap-4 border-b bg-white px-5 lg:px-8">
-        <Link href="/" className="flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-2xl bg-rose-600 text-white">
-            <HeartHandshake className="size-5" />
-          </span>
-          <span className="hidden font-extrabold sm:inline">MotherMilk Connect</span>
-        </Link>
-        <div className="ml-auto flex items-center gap-2">
-          <Button variant="ghost" size="sm" asChild>
-            <Link href="/"><ArrowLeft className="size-4" /> Home</Link>
-          </Button>
-          <Button size="sm" asChild>
-            <Link href="/dashboard">My dashboard</Link>
-          </Button>
-        </div>
-      </header>
-
-      <div className="border-b bg-white px-5 py-6 lg:px-8">
+    <main className="min-h-screen bg-slate-50 pt-20 text-ink dark:bg-slate-950 dark:text-white">
+      <div className="border-b bg-white px-5 py-10 dark:border-slate-800 dark:bg-slate-900 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <Badge className="mb-3">Verified care network</Badge>
           <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Find a certified human milk bank</h1>
@@ -100,7 +80,7 @@ export default function FindMilkBankPage() {
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-[1600px] lg:grid-cols-[minmax(480px,.9fr)_1.1fr]">
+      <div className="mx-auto grid max-w-[1600px] dark:bg-slate-950 lg:grid-cols-[minmax(480px,.9fr)_1.1fr]">
         <section className={cn("h-[calc(100vh-294px)] overflow-y-auto p-5 lg:block lg:p-8", mobileMap && "hidden")}>
           <div className="mb-5 flex items-center justify-between">
             <div>
@@ -111,7 +91,7 @@ export default function FindMilkBankPage() {
           </div>
           <div className="space-y-4">
             {results.map((bank, index) => (
-              <article key={bank.name} className={cn("rounded-3xl border bg-white p-5 shadow-sm transition hover:border-rose-200 hover:shadow-card", index === 0 && "border-rose-200 ring-2 ring-rose-50")}>
+              <article key={bank.name} className={cn("rounded-3xl border bg-white p-5 shadow-sm transition hover:border-rose-200 hover:shadow-card dark:border-slate-800 dark:bg-slate-900", index === 0 && "border-rose-200 ring-2 ring-rose-50 dark:ring-slate-800")}>
                 <div className="flex gap-4">
                   <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-rose-50 text-rose-600">
                     <Building2 className="size-7" />

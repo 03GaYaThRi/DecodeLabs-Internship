@@ -180,7 +180,7 @@ export function Features() {
               ))}
             </div>
             <Button className="mt-8" asChild>
-              <Link href="/find-milk-bank">
+              <Link href="/milk-banks">
                 Explore nearby banks <ArrowUpRight className="size-4" />
               </Link>
             </Button>
@@ -350,7 +350,7 @@ export function Features() {
               growth, sleep, vaccination, medicine, and appointments.
             </p>
             <Button variant="dark" className="mt-8" asChild>
-              <Link href="/dashboard">View demo dashboard</Link>
+              <Link href="/dashboard">Open my dashboard</Link>
             </Button>
           </div>
         </div>
